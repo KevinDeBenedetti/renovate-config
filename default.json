@@ -1,6 +1,6 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "description": "Shared base preset: Renovate's best practices, one Monday-morning window in Europe/Paris, a 3-day soak on every release, one weekly pull request for non-major updates, automerged once its checks pass, and one for majors, prek.toml hook revs, labels by kind, and majors of data-owning images held for approval. Extend it with `github>KevinDeBenedetti/renovate-config` and keep only the repository's own rules next to it.",
+  "description": "Shared base preset: Renovate's best practices, one Monday-morning window in Europe/Paris, a 3-day soak on every release but the account's own github-workflows, one weekly pull request for non-major updates, automerged once its checks pass, and one for majors, prek.toml hook revs, labels by kind, and majors of data-owning images held for approval. Extend it with `github>KevinDeBenedetti/renovate-config` and keep only the repository's own rules next to it.",
   "extends": [
     "config:best-practices",
     ":timezone(Europe/Paris)"
@@ -36,10 +36,9 @@
       "minimumReleaseAge": null
     },
     {
-      "description": "KevinDeBenedetti repositories only: their KevinDeBenedetti/github-workflows pins (workflows, prek.toml) move with each of its releases, through the pull request its propagate-release job opens, so Renovate would only duplicate it, and would re-pin it. Any other repository that extends this preset gets Renovate's updates of those pins as usual.",
-      "matchRepositories": ["KevinDeBenedetti/*"],
+      "description": "KevinDeBenedetti/github-workflows is the account's own: its releases need no soak. Its pins (the `uses:` SHA with its `# vX.Y.Z` comment, the `rev` of prek.toml) move with the weekly groups like any other update, a breaking release before 1.0.0 being a minor in the automerged non-major group: its checks fail on an input it removed, and hold the group until the repository is fixed. One needed sooner is ticked on the Dependency Dashboard. After the soak rules, which it overrides.",
       "matchPackageNames": ["KevinDeBenedetti/github-workflows", "KevinDeBenedetti/github-workflows/**"],
-      "enabled": false
+      "minimumReleaseAge": null
     },
     {
       "description": "GitHub Actions bumps are CI changes: `ci(deps)` rather than `chore(deps)`, so they stay out of the release notes. The weekly groups below set their own type; a repository whose own groupName rule takes an action out of them keeps `ci`.",

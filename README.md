@@ -8,7 +8,7 @@
 
 - [`config:best-practices`](https://docs.renovatebot.com/presets-config/#configbest-practices) as the base: digests pinned for Docker images and GitHub Actions, config migration, abandoned-package detection, weekly lock file maintenance
 - One update window a week, Monday before 6am (Europe/Paris), with no hourly cap on pull requests
-- A 3-day [minimum release age](https://docs.renovatebot.com/key-concepts/minimum-release-age/) on every update, whatever the ecosystem, with security fixes (GitHub and OSV advisories) exempt from it and from the schedule
+- A 3-day [minimum release age](https://docs.renovatebot.com/key-concepts/minimum-release-age/) on every update, whatever the ecosystem, with security fixes (GitHub and OSV advisories) exempt from it and from the schedule, and the releases of [`KevinDeBenedetti/github-workflows`](https://github.com/KevinDeBenedetti/github-workflows), the account's own reusable workflows, exempt from it: their pins ride the weekly pull requests like any other update
 - prek hook revs kept current, from a `# renovate:` comment above each `rev` in `prek.toml`
 - Two weekly pull requests, security fixes aside: every non-major update in `renovate/all-non-major`, automerged once its checks pass, and every major in `renovate/major-all`, left for review
 - Majors of data-owning images (`postgres`, `redis`, `valkey`, `mariadb`, `mysql`, `mongo`, `qdrant`, `seaweedfs`, `minio`) held for approval on the Dependency Dashboard, then added to the weekly major pull request
