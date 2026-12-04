@@ -1,36 +1,112 @@
 name: Renovate
 
-# Dependency updates of this repository, by Renovate, through the shared
-# renovate.yml of github-workflows, with a token of the release GitHub App
-# (variable RELEASE_APP_CLIENT_ID, secret RELEASE_APP_PRIVATE_KEY): its pull
-# requests run CI like any other. renovate.json, at the root, extends the
-# preset this repository publishes.
+# Dependency updates of every public repository listed in global.json, by
+# Renovate, from this one workflow: a listed repository needs no workflow,
+# variable or secret of its own, only the release GitHub App installed. The
+# App's token (variable RELEASE_APP_CLIENT_ID, secret RELEASE_APP_PRIVATE_KEY)
+# is minted for exactly the listed repositories; its pull requests run CI like
+# any other. global.json extends the preset this repository publishes, so a
+# repository with no renovate.json gets it, and one with a renovate.json keeps
+# its own rules on top.
 #
-# Every day: the Monday run, inside the preset's Monday-morning schedule, opens
-# the week's pull requests; the others keep them and the Dependency Dashboard
-# current. A manual run is a dry run unless its box is unticked.
+# Every four hours: the preset's Monday-morning schedule still decides when
+# pull requests open; the runs in between merge the automerged group once its
+# checks are green and act on the Dependency Dashboard's ticks. A manual run is
+# a dry run unless its box is unticked, and can be narrowed to one repository
+# of the list.
 on:
   schedule:
-    # 01:17 UTC: inside the Monday-morning schedule (before 6am Paris time),
-    # with room for GitHub to start a scheduled run late.
-    - cron: '17 1 * * *'
+    # 01:17 UTC and every four hours after: the Monday 01:17 run is inside the
+    # preset's window (before 6am Paris time) and before 4am for lock file
+    # maintenance, in winter and summer time alike.
+    - cron: '17 1-23/4 * * *'
   workflow_dispatch:
     inputs:
       dry-run:
         description: Look the updates up and log them, change nothing on GitHub
         type: boolean
         default: true
+      repository:
+        description: Only this repository of global.json (its name, without the owner); empty for all
+        type: string
+        default: ''
 
 permissions: {}
 
+# One run at a time: a manual run waits for the scheduled one.
+concurrency:
+  group: renovate
+  cancel-in-progress: false
+
 jobs:
   renovate:
-    # Pinned to a github-workflows release by full commit SHA, never @main.
-    uses: KevinDeBenedetti/github-workflows/.github/workflows/renovate.yml@c3b092e3b28e798521c4506f033870f12dcbafdd # v0.56.2
-    permissions: {} # Renovate works with the App's token, not with this job's
-    with:
-      app-client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
-      # False on a schedule, where there are no inputs.
-      dry-run: ${{ inputs.dry-run == true }}
-    secrets:
-      APP_PRIVATE_KEY: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+    name: Renovate
+    runs-on: ubuntu-26.04
+    timeout-minutes: 60
+    # The job token is not used: Renovate works with the App's token below.
+    permissions: {}
+    steps:
+      # For global.json only: Renovate clones each repository itself.
+      - name: Check out global.json
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # global.json is the one list: the token's repositories come from it,
+      # and a manual run's repository must be one of them.
+      - name: Read the list
+        id: list
+        env:
+          OWNER: ${{ github.repository_owner }}
+          REPOSITORY: ${{ inputs.repository }}
+        run: |
+          names=$(jq -r --arg owner "$OWNER" '.repositories[] | ltrimstr($owner + "/")' global.json)
+          {
+            echo 'names<<EOF'
+            echo "$names"
+            echo 'EOF'
+          } >> "$GITHUB_OUTPUT"
+          if [ -n "$REPOSITORY" ]; then
+            if ! grep -qxF -- "$REPOSITORY" <<< "$names"; then
+              echo "::error::The repository input is not in global.json"
+              exit 1
+            fi
+            echo "only=$OWNER/$REPOSITORY" >> "$GITHUB_OUTPUT"
+          fi
+
+      # The App must be installed on every listed repository with these
+      # permissions, or the token is refused here. workflows: write lets
+      # Renovate update the pinned actions inside .github/workflows/.
+      - name: Mint the App token
+        id: app
+        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+        with:
+          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: ${{ steps.list.outputs.names }}
+          permission-contents: write        # branches and commits of the update PRs
+          permission-pull-requests: write   # open, update and close them
+          permission-issues: write          # the Dependency Dashboard issue
+          permission-workflows: write       # bump the actions pinned in .github/workflows/
+          permission-statuses: write        # the renovate/stability-days status (minimumReleaseAge)
+          permission-vulnerability-alerts: read  # Dependabot alerts, for Renovate's security PRs
+
+      - name: Renovate
+        uses: renovatebot/github-action@acdd6bda8b035c99ce59d5675816af2aa65a1774 # v46.3.14
+        env:
+          # Empty unless a manual run names one repository: Renovate then
+          # reads the list of global.json.
+          RENOVATE_REPOSITORIES: ${{ steps.list.outputs.only }}
+          # Empty when not a dry run: Renovate then writes. False on a
+          # schedule, where there are no inputs.
+          RENOVATE_DRY_RUN: ${{ inputs.dry-run == true && 'lookup' || '' }}
+          LOG_LEVEL: info
+        with:
+          configurationFile: global.json
+          token: ${{ steps.app.outputs.token }}
+          # The image tag, pinned: the action's default is a moving major tag.
+          # Read from Renovate's GitHub releases, which carry a date: a ghcr.io
+          # image has none, so minimumReleaseAge would hold its bump forever.
+          # renovate: datasource=github-releases depName=renovatebot/renovate
+          renovate-version: 44.257.9
