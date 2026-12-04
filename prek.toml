@@ -28,13 +28,15 @@ hooks = [
   { id = "actionlint" },
 ]
 
-# The hook's own pattern skips default.json, the preset: both files are
-# repository config, not self-hosted global config (--no-global), and an
-# option that needs a migration fails the check (--strict).
+# The hook's own pattern skips default.json, the preset: default.json and
+# renovate.json are repository config (--no-global), global.json is the
+# scheduled run's self-hosted global config, which the validator assumes for a
+# file it is given. An option that needs a migration fails the check (--strict).
 [[repos]]
 repo = "https://github.com/renovatebot/pre-commit-hooks"
 # renovate: datasource=github-tags depName=renovatebot/pre-commit-hooks
 rev = "44.257.5"
 hooks = [
   { id = "renovate-config-validator", args = ["--strict", "--no-global"], files = "^(default|renovate)\\.json$" },
+  { id = "renovate-config-validator", name = "renovate-config-validator (global)", args = ["--strict"], files = "^global\\.json$" },
 ]

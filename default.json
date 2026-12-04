@@ -1,6 +1,6 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "description": "Shared base preset: Renovate's best practices, one Monday-morning window in Europe/Paris, a 3-day soak on every release, every update, majors included, in one weekly pull request, prek.toml hook revs, labels by kind, and majors of data-owning images held for approval. Extend it with `github>KevinDeBenedetti/renovate-config` and keep only the repository's own rules next to it.",
+  "description": "Shared base preset: Renovate's best practices, one Monday-morning window in Europe/Paris, a 3-day soak on every release, one weekly pull request for non-major updates, automerged once its checks pass, and one for majors, prek.toml hook revs, labels by kind, and majors of data-owning images held for approval. Extend it with `github>KevinDeBenedetti/renovate-config` and keep only the repository's own rules next to it.",
   "extends": [
     "config:best-practices",
     ":timezone(Europe/Paris)"
@@ -42,7 +42,7 @@
       "enabled": false
     },
     {
-      "description": "GitHub Actions bumps are CI changes: `ci(deps)` rather than `chore(deps)`, so they stay out of the release notes. The weekly group below sets its own type; a repository whose own groupName rule takes an action out of it keeps `ci`.",
+      "description": "GitHub Actions bumps are CI changes: `ci(deps)` rather than `chore(deps)`, so they stay out of the release notes. The weekly groups below set their own type; a repository whose own groupName rule takes an action out of them keeps `ci`.",
       "matchManagers": ["github-actions"],
       "semanticCommitType": "ci",
       "addLabels": ["github-actions"]
@@ -87,12 +87,19 @@
       ]
     },
     {
-      "description": "Every update in one weekly pull request (branch renovate/all), majors included, instead of one per package each running the full CI. separateMajorMinor and separateMultipleMajor off, or Renovate would still split majors out to renovate/major-all. Last, after the soak rules: grouping changes no minimumReleaseAge, so each update still waits its 3 days, and majors held for approval on the Dependency Dashboard join the group once approved. Security fixes keep their own pull request, opened at once (Renovate's vulnerabilityAlerts defaults). A repository's own groupName rules come after the preset's and keep their own pull request; a package that must stay alone (a checksum pinned next to it, say) sets `\"groupName\": null`. One failing update holds the whole group: exclude it from the Dependency Dashboard. Always `chore(deps)`: the group mixes ecosystems, so the GitHub Actions rule's `ci` would otherwise hide runtime bumps from the release notes whenever an action came first.",
-      "matchPackageNames": ["*"],
-      "groupName": "all dependencies",
+      "description": "Every non-major update in one weekly pull request (branch renovate/all-non-major), automerged by Renovate once every check of the pull request has passed. ignoreTests stays unset: a repository without CI is never automerged. Last, after the soak rules: grouping changes no minimumReleaseAge, so each update still waits its 3 days. Lock file maintenance and replacements are automerged too but keep their own branch (Renovate never groups a replacement, and prefixes the lock file maintenance slug). Security fixes keep their own pull request, opened at once (Renovate's vulnerabilityAlerts defaults), and a non-major one is automerged as well. A repository's own groupName rules come after the preset's and keep their own pull request, still automerged when non-major; a package that must stay alone (a checksum pinned next to it, say) sets `\"groupName\": null`, and `\"automerge\": false` when its repository refreshes that checksum by hand. One failing update holds the whole group: exclude it from the Dependency Dashboard. Always `chore(deps)`: the group mixes ecosystems, so the GitHub Actions rule's `ci` would otherwise hide runtime bumps from the release notes whenever an action came first.",
+      "matchUpdateTypes": ["minor", "patch", "pin", "pinDigest", "digest", "lockFileMaintenance", "bump", "rollback", "replacement"],
+      "groupName": "all non-major",
+      "groupSlug": "all-non-major",
+      "automerge": true,
+      "semanticCommitType": "chore"
+    },
+    {
+      "description": "Every major in one weekly pull request of its own (branch renovate/major-all), never automerged: a major is read before it is merged. Renovate prefixes a group's slug with `major-` for its majors (separateMajorMinor, on by default), and refuses separateMajorMinor in a rule that matches update types, hence the slug `all`. separateMultipleMajor stays off (its default): two majors of one package make one update, not a branch each. Majors of data-owning images held for approval on the Dependency Dashboard join this pull request once approved. Always `chore(deps)`, for the same reason as the non-major group.",
+      "matchUpdateTypes": ["major"],
+      "groupName": "all major",
       "groupSlug": "all",
-      "separateMajorMinor": false,
-      "separateMultipleMajor": false,
+      "automerge": false,
       "semanticCommitType": "chore"
     }
   ]

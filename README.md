@@ -10,13 +10,14 @@
 - One update window a week, Monday before 6am (Europe/Paris), with no hourly cap on pull requests
 - A 3-day [minimum release age](https://docs.renovatebot.com/key-concepts/minimum-release-age/) on every update, whatever the ecosystem, with security fixes (GitHub and OSV advisories) exempt from it and from the schedule
 - prek hook revs kept current, from a `# renovate:` comment above each `rev` in `prek.toml`
-- Every update, majors included, grouped in one weekly pull request (`renovate/all`), security fixes aside
-- Majors of data-owning images (`postgres`, `redis`, `valkey`, `mariadb`, `mysql`, `mongo`, `qdrant`, `seaweedfs`, `minio`) held for approval on the Dependency Dashboard, then added to the weekly pull request
-- Labels by kind (`dependencies`, `security`, `major`, `github-actions`, `prek`, `data-migration`), and the weekly pull request always committed as `chore(deps)`
+- Two weekly pull requests, security fixes aside: every non-major update in `renovate/all-non-major`, automerged once its checks pass, and every major in `renovate/major-all`, left for review
+- Majors of data-owning images (`postgres`, `redis`, `valkey`, `mariadb`, `mysql`, `mongo`, `qdrant`, `seaweedfs`, `minio`) held for approval on the Dependency Dashboard, then added to the weekly major pull request
+- Labels by kind (`dependencies`, `security`, `major`, `github-actions`, `prek`, `data-migration`), and both weekly pull requests always committed as `chore(deps)`
 
 ## Prerequisites
 
 - Renovate on the repository: the [Mend Renovate app](https://github.com/apps/renovate) or a [self-hosted run](https://docs.renovatebot.com/getting-started/running/)
+- A public repository of this account needs nothing but the release GitHub App installed on it: the scheduled [Renovate workflow](.github/workflows/renovate.yml) of this repository runs Renovate for every repository listed in [`global.json`](global.json)
 
 ## Usage
 
@@ -49,6 +50,8 @@ The repository's own [settings](https://docs.renovatebot.com/configuration-optio
 }
 ```
 
+A public repository of this account joins the scheduled run in three steps: install the release GitHub App on it, add `KevinDeBenedetti/<name>` to `repositories` in [`global.json`](global.json), then once merged dry-run it alone with `gh workflow run renovate.yml -f repository=<name>`. It needs no `renovate.json`: without one it gets this preset. A private repository is never listed there — this repository and its run logs are public — and keeps a run of its own.
+
 Check the config before a push:
 
 ```sh
@@ -59,14 +62,14 @@ npx --yes --package renovate -- renovate-config-validator --strict
 
 - **Schedule.** Pull requests open only inside the window, security fixes aside: a self-hosted run has to start there, or it opens no update until the next Monday. The [Mend Renovate app](https://docs.renovatebot.com/mend-hosted/job-scheduling/) picks its own times: every 4 hours at best, daily until a Renovate pull request is merged, so a 6-hour window can pass with no run. With the app, widen the window to the whole day, lock file maintenance included: `"schedule": ["* * * * 1"]` and `"lockFileMaintenance": { "schedule": ["* * * * 1"] }`.
 - **Cargo.** `config:best-practices` pins dev-dependencies, Cargo's too: `serde_json = "1"` would become `=1.0.x` while every other crate keeps its range. A Rust repository adds a rule with `"matchManagers": ["cargo"]` and `"rangeStrategy": "update-lockfile"` to move `Cargo.lock` only.
-- **Grouping.** Every update shares one pull request, majors included, and one failing update holds them all: exclude it from the group on the Dependency Dashboard. The repository's own `groupName` rules keep their own pull request; a package that must stay alone, a checksum pinned next to its version say, gets a rule with `"groupName": null`.
+- **Grouping and automerge.** Non-major updates share one pull request, majors another, and one failing update holds its whole group: exclude it on the Dependency Dashboard. Renovate merges every non-major pull request itself once each of its checks has passed — the group, lock file maintenance, replacements, non-major security fixes and the repository's own non-major groups — and never one without checks: a repository with no CI is never automerged. Majors are never automerged. The repository's own `groupName` rules keep their own pull request; a package that must stay alone, a checksum pinned next to its version say, gets a rule with `"groupName": null`, and `"automerge": false` too when the repository refreshes that checksum by hand.
 - **Release dates.** The soak needs a release timestamp, and Docker images get one from Docker Hub only: an image from another registry never passes it unless a rule sets `minimumReleaseAgeBehaviour` to `timestamp-optional`, as above.
 - **prek.** A `rev` is updated only with the comment on the line above it: `# renovate: datasource=github-tags depName=<owner>/<repo>`, any datasource, with optional `packageName=`, `versioning=` and `extractVersion=`. The `rev` is a tag (`rev = "v1.2.3"`) or a commit frozen to its tag (`rev = "<sha>"  # frozen: v1.2.3`, as `prek update --freeze` writes it), whose commit and comment move together.
 - **Examples.** `config:best-practices` ignores `**/examples/**`: set your own `ignorePaths` to update the pins there.
 
 ## Git hooks
 
-The [prek](https://prek.j178.dev) hooks of `prek.toml` check file hygiene and the workflows, and validate `default.json` and `renovate.json` with `renovate-config-validator --strict --no-global`. CI runs them on every pull request and every push to `main`.
+The [prek](https://prek.j178.dev) hooks of `prek.toml` check file hygiene and the workflows, and validate `default.json` and `renovate.json` with `renovate-config-validator --strict --no-global`, and `global.json` as a self-hosted global config with `--strict`. CI runs them on every pull request and every push to `main`.
 
 ```sh
 prek install           # once after cloning

@@ -1,0 +1,17 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-global-schema.json",
+  "description": "Self-hosted global config of the scheduled run in .github/workflows/renovate.yml: the public repositories of the account that Renovate updates from here. Only public ones: this repository and its run logs are public, so a private repository is never listed, and keeps a run of its own. A repository joins once the release GitHub App is installed on it; the workflow mints its token for exactly this list. A repository with no renovate.json gets the preset; one with a renovate.json keeps its own rules on top. Not a repository config file name, so Renovate never reads it as this repository's own config.",
+  "repositories": [
+    "KevinDeBenedetti/github-workflows",
+    "KevinDeBenedetti/renovate-config",
+    "KevinDeBenedetti/dataset-generator",
+    "KevinDeBenedetti/doc-to-llm",
+    "KevinDeBenedetti/k3s-lab",
+    "KevinDeBenedetti/kevindebenedetti.github.io",
+    "KevinDeBenedetti/web-check"
+  ],
+  "onboarding": false,
+  "requireConfig": "optional",
+  "extends": ["github>KevinDeBenedetti/renovate-config"],
+  "platformCommit": "enabled"
+}
