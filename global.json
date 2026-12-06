@@ -4,10 +4,14 @@
   "repositories": [
     "KevinDeBenedetti/github-workflows",
     "KevinDeBenedetti/renovate-config",
+    "KevinDeBenedetti/.github",
     "KevinDeBenedetti/dataset-generator",
     "KevinDeBenedetti/doc-to-llm",
+    "KevinDeBenedetti/dotfiles",
     "KevinDeBenedetti/k3s-lab",
     "KevinDeBenedetti/kevindebenedetti.github.io",
+    "KevinDeBenedetti/notes",
+    "KevinDeBenedetti/tools",
     "KevinDeBenedetti/web-check"
   ],
   "onboarding": false,
