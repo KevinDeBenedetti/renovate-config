@@ -1,5 +1,34 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "description": "This repository's own updates (prek hook revs), with the preset it publishes. Renovate reads that preset from main, so a change to default.json applies here only once merged.",
-  "extends": ["github>KevinDeBenedetti/renovate-config"]
+  "description": "This repository's own updates (prek hook revs, the scheduled run's Renovate version, actionlint's runner labels), with the preset it publishes. Renovate reads that preset from main, so a change to default.json applies here only once merged.",
+  "extends": ["github>KevinDeBenedetti/renovate-config"],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "The Renovate version of the scheduled run (`renovate-version:` of .github/workflows/renovate.yml), from the `# renovate: datasource=… depName=…` comment on the line above: Renovate's GitHub releases carry a date, so the preset's 3-day soak applies to it like to any other update.",
+      "managerFilePatterns": ["/^\\.github/workflows/.+\\.ya?ml$/"],
+      "matchStrings": [
+        "#\\s*renovate:\\s*datasource=(?<datasource>\\S+)\\s+depName=(?<depName>\\S+)\\s*\\n\\s*renovate-version:\\s*(?<currentValue>\\S+)"
+      ]
+    },
+    {
+      "customType": "regex",
+      "description": "The runner labels actionlint is told about (.github/actionlint.yaml, a YAML list): bumped with the `runs-on` values of the workflows, in the same weekly group, or actionlint would refuse the new label and fail the group's checks.",
+      "managerFilePatterns": ["/^\\.github/actionlint\\.yaml$/"],
+      "datasourceTemplate": "github-runners",
+      "versioningTemplate": "docker",
+      "matchStrings": [
+        "- (?<depName>ubuntu)-(?<currentValue>\\d+\\.\\d+(?:-arm)?)"
+      ]
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "The github-actions manager reads the same `renovate-version:` as the ghcr.io image of renovatebot/github-action, which carries no release date: the soak would hold it for ever, and two deps would move one string. The custom manager above is its only source.",
+      "matchManagers": ["github-actions"],
+      "matchDatasources": ["docker"],
+      "matchDepNames": ["ghcr.io/renovatebot/renovate"],
+      "enabled": false
+    }
+  ]
 }
