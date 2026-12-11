@@ -1,6 +1,6 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-global-schema.json",
-  "description": "Self-hosted global config of the scheduled run in .github/workflows/renovate.yml: the public repositories of the account that Renovate updates from here. Only public ones: this repository and its run logs are public, so a private repository is never listed, and keeps a run of its own. A repository joins once the release GitHub App is installed on it; the workflow mints its token for exactly this list. A repository with no renovate.json gets the preset; one with a renovate.json keeps its own rules on top. Not a repository config file name, so Renovate never reads it as this repository's own config.",
+  "description": "Self-hosted global config of the scheduled run in .github/workflows/renovate.yml: the public repositories of the account that Renovate updates from here. Only public ones: this repository and its run logs are public, so a private repository is never listed, and keeps a run of its own. A repository joins once the release GitHub App is installed on it and it has a renovate.json that extends the preset; the workflow mints its token for exactly this list. No `extends` here: Renovate passes a global `extends` on to each repository's config unresolved, so a renovate.json that names the preset as well would get it twice, its custom managers with it (every prek.toml read twice). A listed repository without a renovate.json is skipped (requireConfig required, onboarding off), never run without the preset. Not a repository config file name, so Renovate never reads it as this repository's own config.",
   "repositories": [
     "KevinDeBenedetti/github-workflows",
     "KevinDeBenedetti/renovate-config",
@@ -15,7 +15,6 @@
     "KevinDeBenedetti/web-check"
   ],
   "onboarding": false,
-  "requireConfig": "optional",
-  "extends": ["github>KevinDeBenedetti/renovate-config"],
+  "requireConfig": "required",
   "platformCommit": "enabled"
 }

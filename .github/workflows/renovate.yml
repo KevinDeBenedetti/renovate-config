@@ -2,12 +2,11 @@ name: Renovate
 
 # Dependency updates of every public repository listed in global.json, by
 # Renovate, from this one workflow: a listed repository needs no workflow,
-# variable or secret of its own, only the release GitHub App installed. The
-# App's token (variable RELEASE_APP_CLIENT_ID, secret RELEASE_APP_PRIVATE_KEY)
-# is minted for exactly the listed repositories; its pull requests run CI like
-# any other. global.json extends the preset this repository publishes, so a
-# repository with no renovate.json gets it, and one with a renovate.json keeps
-# its own rules on top.
+# variable or secret of its own, only the release GitHub App installed and a
+# renovate.json that extends the preset this repository publishes (one without
+# is skipped). The App's token (variable RELEASE_APP_CLIENT_ID, secret
+# RELEASE_APP_PRIVATE_KEY) is minted for exactly the listed repositories; its
+# pull requests run CI like any other.
 #
 # Every four hours: the preset's Monday-morning schedule still decides when
 # pull requests open; the runs in between merge the automerged group once its
@@ -101,12 +100,17 @@ jobs:
           # Empty when not a dry run: Renovate then writes. False on a
           # schedule, where there are no inputs.
           RENOVATE_DRY_RUN: ${{ inputs.dry-run == true && 'lookup' || '' }}
-          LOG_LEVEL: info
+          # A dry run logs its updates and their branches at debug level only
+          # (`packageFiles with updates`); every other run stays at info.
+          # The log is public: Renovate redacts the secrets it knows of, the
+          # App token given below among them, and passes no other secret.
+          LOG_LEVEL: ${{ inputs.dry-run == true && 'debug' || 'info' }}
         with:
           configurationFile: global.json
           token: ${{ steps.app.outputs.token }}
           # The image tag, pinned: the action's default is a moving major tag.
-          # Read from Renovate's GitHub releases, which carry a date: a ghcr.io
-          # image has none, so minimumReleaseAge would hold its bump forever.
+          # Read from Renovate's GitHub releases by renovate.json's custom
+          # manager, which carry a date: a ghcr.io image has none, so
+          # minimumReleaseAge would hold its bump forever.
           # renovate: datasource=github-releases depName=renovatebot/renovate
           renovate-version: 44.257.9

@@ -1,6 +1,7 @@
 # Not self-hosted: a GitHub-hosted label that actionlint does not know yet
 # (1.7.12 stops at 24.04), so renovate.yml's `runs-on: ubuntu-26.04` passes
-# the runner-label check. Drop once actionlint lists it.
+# the runner-label check. Drop once actionlint lists it. renovate.json moves
+# the label with the runs-on bumps.
 self-hosted-runner:
   labels:
     - ubuntu-26.04
