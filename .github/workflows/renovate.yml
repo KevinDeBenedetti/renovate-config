@@ -113,4 +113,4 @@ jobs:
           # manager, which carry a date: a ghcr.io image has none, so
           # minimumReleaseAge would hold its bump forever.
           # renovate: datasource=github-releases depName=renovatebot/renovate
-          renovate-version: 44.257.9
+          renovate-version: 44.264.1
