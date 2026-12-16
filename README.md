@@ -11,7 +11,7 @@
 - A 3-day [minimum release age](https://docs.renovatebot.com/key-concepts/minimum-release-age/) on every update, whatever the ecosystem, with security fixes (GitHub and OSV advisories) exempt from it and from the schedule, and the releases of [`KevinDeBenedetti/github-workflows`](https://github.com/KevinDeBenedetti/github-workflows), the account's own reusable workflows, exempt from it
 - prek hook revs kept current, from a `# renovate:` comment above each `rev` in `prek.toml`
 - Three weekly pull requests, security fixes aside: every non-major update in `renovate/all-non-major`, automerged once its checks pass, every major in `renovate/major-all`, left for review, and the `KevinDeBenedetti/github-workflows` pins in `renovate/github-workflows` (a major of theirs in `renovate/major-github-workflows`), left for review too: a release that removes an input a caller still passes can fail that caller without reporting a check
-- Majors of data-owning images (`postgres`, `redis`, `valkey`, `mariadb`, `mysql`, `mongo`, `qdrant`, `seaweedfs`, `minio`) held for approval on the Dependency Dashboard, then added to the weekly major pull request
+- Majors of data-owning images (`postgres`, `redis`, `valkey`, `mariadb`, `mysql`, `mongo`, `qdrant`, `seaweedfs`, `minio`, `rustfs`) held for approval on the Dependency Dashboard, then added to the weekly major pull request
 - Labels by kind (`dependencies`, `security`, `major`, `github-actions`, `prek`, `data-migration`), and the weekly pull requests always committed as `chore(deps)`
 
 ## Prerequisites

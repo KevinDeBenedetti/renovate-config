@@ -70,7 +70,9 @@
         "qdrant/qdrant",
         "**/qdrant",
         "chrislusf/seaweedfs",
-        "minio/minio"
+        "minio/minio",
+        "rustfs/rustfs",
+        "**/rustfs"
       ],
       "matchUpdateTypes": ["major"],
       "dependencyDashboardApproval": true,
