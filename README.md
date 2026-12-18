@@ -52,10 +52,11 @@ The repository's own [settings](https://docs.renovatebot.com/configuration-optio
 
 A public repository of this account joins the scheduled run in four steps: install the release GitHub App on it, give it the `renovate.json` above, add `KevinDeBenedetti/<name>` to `repositories` in [`global.json`](global.json), then once merged dry-run it alone with `gh workflow run renovate.yml -f repository=<name>`. Without a `renovate.json` the run skips it: `global.json` does not extend the preset itself, or a repository that names it too would get it twice, its `prek.toml` read twice with it. A private repository is never listed there — this repository and its run logs are public — and keeps a run of its own.
 
-Check the config before a push:
+Check the config before a push, as the [Git hooks](#git-hooks) do: the preset and this repository's own config, then the scheduled run's global config. Given no file, the validator reads only `renovate.json`, never `default.json`.
 
 ```sh
-npx --yes --package renovate -- renovate-config-validator --strict
+npx --yes --package renovate -- renovate-config-validator --strict --no-global default.json renovate.json
+npx --yes --package renovate -- renovate-config-validator --strict global.json
 ```
 
 ## Caveats
