@@ -92,7 +92,7 @@ jobs:
           permission-vulnerability-alerts: read  # Dependabot alerts, for Renovate's security PRs
 
       - name: Renovate
-        uses: renovatebot/github-action@cd01a7e29b5091242878d716318b19d554f7ee30 # v48.0.3
+        uses: renovatebot/github-action@6207c0d561960041bfbfef7521f6603c895b286a # v48.0.4
         env:
           # Empty unless a manual run names one repository: Renovate then
           # reads the list of global.json.
@@ -113,4 +113,4 @@ jobs:
           # manager, which carry a date: a ghcr.io image has none, so
           # minimumReleaseAge would hold its bump forever.
           # renovate: datasource=github-releases depName=renovatebot/renovate
-          renovate-version: 45.43.2
+          renovate-version: 45.53.0
